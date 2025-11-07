@@ -1,5 +1,3 @@
-# File: backend/main.py
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from models import SessionLocal, User
@@ -21,20 +19,14 @@ def get_users(interest: str = None):
     
     if interest and interest != "all":
         query = text("SELECT latitude, longitude FROM users WHERE interests LIKE :interest_query")
-        # 'results' is a list of special SQLAlchemy Row objects
         results = db.execute(query, {"interest_query": f"%{interest}%"}).fetchall()
     else:
         query = text("SELECT latitude, longitude FROM users")
-        # 'results' is a list of special SQLAlchemy Row objects
         results = db.execute(query).fetchall()
         
     db.close()
     
-    # ---
-    # -> THIS IS THE FIX <--
-    # Manually convert the 'Row' objects into a simple list of (lat, lng) tuples.
-    # This new list is perfectly JSON-serializable.
-    # ---
+
     users_list = [tuple(user) for user in results]
     
-    return users_list # <- Return the new, simple list
+    return users_list 
